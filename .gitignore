@@ -1,0 +1,8 @@
+.venv/
+.codex
+__pycache__/
+*.pyc
+extension/dist/
+extension/node_modules/
+native-host/target/
+sources/

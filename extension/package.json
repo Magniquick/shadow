@@ -1,0 +1,27 @@
+{
+    "name": "shadow-newtab",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build --outDir dist/chromium",
+        "build:chromium": "vite build --outDir dist/chromium",
+        "watch": "vite build --outDir dist/chromium --watch",
+        "watch:chromium": "vite build --outDir dist/chromium --watch",
+        "preview": "vite preview",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^7.0.0",
+        "prettier-plugin-svelte": "^3.5.1",
+        "svelte": "^5.55.2",
+        "vite": "^8.0.7",
+        "vitest": "^4.1.3"
+    },
+    "dependencies": {
+        "@fontsource-variable/geist-mono": "^5.2.7",
+        "simple-icons-font": "^16.15.0",
+        "weather-icons": "^1.3.2"
+    }
+}

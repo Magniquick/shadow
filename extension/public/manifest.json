@@ -1,0 +1,17 @@
+{
+    "name": "Shadow Newtab",
+    "version": "1.6.1",
+    "manifest_version": 3,
+    "description": "Local newtab UI with native download reporting and theme updates.",
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzM0B4Ug2UsqHo+MqPZI7hUCFLlFiONuFgwBwAFbZV3RCQHb6mi8losuFRGtRfefkdZes5zc/hA5yTZKJOaqioaygt1qBGAFU7DqCSBt14xRbF4tuxlb45jmojQKTcou3cc/Yj+6thS4Z3KKYbqX3rTNpD4CGShziipJQovomrI6VMpPZGh1IJ5tG1Z9XZ1LZqVV6m1r01k9/sZAY4uI9FVD9TbvNBZSngnYq2wHLFEVObaGdYEXpF8ebNRmiP+wXykiQ7ZkcR34ZEgosONFQFFaG2litVk6Xjq+V7QTrAsloGzJ+As+bXdAEsyOj3FkvUNPX4he3r95I8u+1LMdk4wIDAQAB",
+    "chrome_url_overrides": {
+        "newtab": "index.html"
+    },
+    "chrome_settings_overrides": {
+        "homepage": "index.html"
+    },
+    "background": {
+        "service_worker": "background.js"
+    },
+    "permissions": ["downloads", "nativeMessaging", "storage"]
+}

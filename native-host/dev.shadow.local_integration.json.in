@@ -1,0 +1,9 @@
+{
+  "name": "dev.shadow.local_integration",
+  "description": "Shadow local newtab native integration host",
+  "path": "@HOST_PATH@",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://nnkannfjgjmdjjcjdbikonhpaijkgcac/"
+  ]
+}
