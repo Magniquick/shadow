@@ -59,6 +59,8 @@
         const speedUnit = settings.speedUnit
         const timeFormat = settings.timeFormat
         const forecastMode = settings.forecastMode
+        const weatherProvider = settings.weatherProvider
+        const weatherCompanyApiKey = settings.weatherCompanyApiKey
 
         if (untrack(() => initialLoad)) {
             initialLoad = false
@@ -129,7 +131,8 @@
             settings.timeFormat,
             lat,
             lon,
-            settings.forecastMode
+            settings.forecastMode,
+            settings.weatherProvider
         )
         if (cached.data) {
             current = cached.data.current
@@ -151,7 +154,9 @@
                 settings.tempUnit,
                 settings.speedUnit,
                 settings.timeFormat,
-                settings.forecastMode
+                settings.forecastMode,
+                settings.weatherProvider,
+                settings.weatherCompanyApiKey
             )
 
             current = data.current

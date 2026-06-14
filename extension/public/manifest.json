@@ -13,5 +13,9 @@
     "background": {
         "service_worker": "background.js"
     },
-    "permissions": ["downloads", "nativeMessaging", "storage"]
+    "permissions": ["downloads", "nativeMessaging", "storage"],
+    "host_permissions": [
+        "https://api.open-meteo.com/*",
+        "https://api.weather.com/*"
+    ]
 }

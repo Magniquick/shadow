@@ -29,6 +29,8 @@ let defaultSettings = {
     taskBackend: 'local',
     todoistApiToken: '',
     googleTasksSignedIn: false,
+    weatherProvider: 'open-meteo',
+    weatherCompanyApiKey: '',
     locationMode: 'manual',
     latitude: null,
     longitude: null,

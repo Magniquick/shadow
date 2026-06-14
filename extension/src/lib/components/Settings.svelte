@@ -501,6 +501,33 @@
             {/if}
 
             <div class="group">
+                <div class="setting-label">weather provider</div>
+                <div class="radio-group">
+                    <RadioButton
+                        bind:group={settings.weatherProvider}
+                        value="weather-company"
+                    >
+                        weather company
+                    </RadioButton>
+                    <RadioButton
+                        bind:group={settings.weatherProvider}
+                        value="open-meteo"
+                    >
+                        open-meteo
+                    </RadioButton>
+                </div>
+                <label for="weather-company-api-key"
+                    >weather company api key</label
+                >
+                <input
+                    id="weather-company-api-key"
+                    type="password"
+                    placeholder="used when provider is weather company"
+                    bind:value={settings.weatherCompanyApiKey}
+                />
+            </div>
+
+            <div class="group">
                 <div class="setting-label">weather forecast</div>
                 <div class="radio-group">
                     <RadioButton
