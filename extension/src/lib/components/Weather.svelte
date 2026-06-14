@@ -188,15 +188,19 @@
         {#if error}
             <div class="error">{error}</div>
         {:else if current}
-            <i
-                class="weather-icon wi {getWeatherIconClass(
-                    current.weather_code,
-                    current.is_day
-                )}"
-                aria-hidden="true"
-            ></i>
-            <div class="temp">{current.temperature_2m}°</div>
-            <div class="description">{current.description}</div>
+            <div class="current-weather">
+                <div class="current-text">
+                    <div class="temp">{current.temperature_2m}°</div>
+                    <div class="description">{current.description}</div>
+                </div>
+                <i
+                    class="weather-icon wi {getWeatherIconClass(
+                        current.weather_code,
+                        current.is_day
+                    )}"
+                    aria-hidden="true"
+                ></i>
+            </div>
             <br />
             <div class="stats">
                 <div class="col">
@@ -270,10 +274,16 @@
     .panel {
         position: relative;
     }
+    .current-weather {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 7.5rem;
+        gap: 1rem;
+        align-items: center;
+    }
+    .current-text {
+        min-width: 0;
+    }
     .weather-icon {
-        position: absolute;
-        top: 2.05rem;
-        right: 1.95rem;
         width: 7.5rem;
         height: 5.75rem;
         display: flex;
@@ -286,21 +296,19 @@
         opacity: 0.42;
         pointer-events: none;
         user-select: none;
-        transform: translateX(0.15rem);
+        justify-self: end;
     }
     .temp {
-        max-width: calc(100% - 8.5rem);
         font-size: 2.45rem;
         font-weight: var(--font-weight-light);
         color: var(--txt-1);
         line-height: 3rem;
     }
     .description {
-        max-width: calc(100% - 8.5rem);
         font-size: 1.05rem;
         color: var(--txt-3);
         line-height: 1.35;
-        overflow-wrap: normal;
+        overflow-wrap: anywhere;
     }
     .stats {
         display: flex;
