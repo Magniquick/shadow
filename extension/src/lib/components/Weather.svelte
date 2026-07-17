@@ -18,29 +18,29 @@
     function getWeatherIconClass(weatherCode, isDay = 1) {
         const isNight = isDay === 0
 
+        // pick the day or night-alt variant of a glyph stem
+        const dayNight = (stem) =>
+            isNight ? `wi-night-alt-${stem}` : `wi-day-${stem}`
+
         if (weatherCode === 0) {
             return isNight ? 'wi-night-clear' : 'wi-day-sunny'
         }
         if ([1, 2].includes(weatherCode)) {
-            return isNight ? 'wi-night-alt-partly-cloudy' : 'wi-day-cloudy'
+            return isNight ? 'wi-night-partly-cloudy' : 'wi-day-cloudy'
         }
         if (weatherCode === 3) return 'wi-cloudy'
         if ([45, 48].includes(weatherCode)) return 'wi-fog'
-        if ([51, 53, 55, 56, 57].includes(weatherCode)) {
-            return isNight ? 'wi-night-alt-sprinkle' : 'wi-day-sprinkle'
-        }
-        if ([61, 63, 65, 66, 67].includes(weatherCode)) {
-            return isNight ? 'wi-night-alt-rain' : 'wi-day-rain'
-        }
-        if ([80, 81, 82].includes(weatherCode)) {
-            return isNight ? 'wi-night-alt-showers' : 'wi-day-showers'
-        }
+        // freezing drizzle / freezing rain -> sleet
+        if ([56, 57, 66, 67].includes(weatherCode)) return dayNight('sleet')
+        if ([51, 53, 55].includes(weatherCode)) return dayNight('sprinkle')
+        if ([61, 63, 65].includes(weatherCode)) return dayNight('rain')
+        if ([80, 81, 82].includes(weatherCode)) return dayNight('showers')
         if ([71, 73, 75, 77, 85, 86].includes(weatherCode)) {
-            return isNight ? 'wi-night-alt-snow' : 'wi-day-snow'
+            return dayNight('snow')
         }
-        if ([95, 96, 99].includes(weatherCode)) {
-            return isNight ? 'wi-night-alt-thunderstorm' : 'wi-day-thunderstorm'
-        }
+        if (weatherCode === 95) return dayNight('thunderstorm')
+        // thunderstorm with hail -> sleet-storm
+        if ([96, 99].includes(weatherCode)) return dayNight('sleet-storm')
 
         return 'wi-cloud'
     }

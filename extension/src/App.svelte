@@ -1,5 +1,5 @@
 <script>
-    import { onMount } from 'svelte'
+    import { onMount, onDestroy } from 'svelte'
     import '@fontsource-variable/geist-mono'
     import { settings } from './lib/stores/settings-store.svelte.js'
     import { defaultTheme, defaultCustomColors } from './lib/config/themes.js'
@@ -17,6 +17,10 @@
     import iconSvg from '/public/icon.svg?raw'
 
     let showSettings = $state(false)
+    let activePage = $state(0)
+    let wheelDelta = 0
+    const wheelThreshold = 80
+    const pageCount = 2
 
     // Check if Google Tasks is available (Chrome only)
     const googleTasksAvailable = false
@@ -34,17 +38,62 @@
         showSettings = false
     }
 
+    function isTypingTarget(target) {
+        return (
+            target?.tagName === 'INPUT' ||
+            target?.tagName === 'TEXTAREA' ||
+            target?.isContentEditable
+        )
+    }
+
+    function setActivePage(page) {
+        activePage = Math.max(0, Math.min(pageCount - 1, page))
+    }
+
+    function handlePageWheel(event) {
+        if (showSettings || pageCount <= 1) return
+        if (isTypingTarget(event.target)) return
+
+        const horizontalDelta =
+            Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+                ? event.deltaX
+                : event.shiftKey
+                  ? event.deltaY
+                  : 0
+
+        if (!horizontalDelta) return
+
+        event.preventDefault()
+        wheelDelta += horizontalDelta
+
+        if (Math.abs(wheelDelta) < wheelThreshold) return
+
+        setActivePage(activePage + Math.sign(wheelDelta))
+        wheelDelta = 0
+    }
+
     function handleGlobalKeydown(event) {
         if (showSettings) return
-        if (!settings.linkHotkeys) return
         if (event.ctrlKey || event.altKey || event.metaKey) return
 
         const target = event.target
-        const isTypingField = target.tagName === 'INPUT' ||
-                              target.tagName === 'TEXTAREA' ||
-                              target.isContentEditable
+        const isTypingField = isTypingTarget(target)
 
         if (isTypingField) return
+
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+            event.preventDefault()
+            setActivePage(activePage + 1)
+            return
+        }
+
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+            event.preventDefault()
+            setActivePage(activePage - 1)
+            return
+        }
+
+        if (!settings.linkHotkeys) return
 
         const link = settings.links.find((l) => l.hotkey === event.key)
         if (link && link.url) {
@@ -95,6 +144,14 @@
         })
     )
 
+    onMount(() => {
+        window.addEventListener('wheel', handlePageWheel, { passive: false })
+    })
+
+    onDestroy(() => {
+        window.removeEventListener('wheel', handlePageWheel)
+    })
+
     $effect(() => {
         const fontName = settings.font?.trim() || 'Geist Mono Variable'
         document.documentElement.style.setProperty(
@@ -139,36 +196,71 @@
     $effect(() => {
         saveSettings(settings)
     })
+
+    $effect(() => {
+        if (activePage >= pageCount) {
+            activePage = pageCount - 1
+        }
+    })
 </script>
 
 <svelte:window onkeydown={handleGlobalKeydown} />
 
 <main>
-    <div class="container">
-        {#if settings.showClock || settings.showStats}
-            <div class="top">
-                {#if settings.showClock}
-                    <Clock />
-                {/if}
-                {#if settings.showStats}
-                    <Stats class={!settings.showClock ? 'expand' : ''} />
-                {/if}
-            </div>
-        {/if}
-        {#if settings.showWeather || settings.showTasks}
-            <div class="widgets">
-                {#if settings.showWeather}
-                    <Weather class={!settings.showTasks ? 'expand' : ''} />
-                {/if}
-                {#if settings.showTasks}
-                    <Tasks />
-                {/if}
-            </div>
-        {/if}
-        {#if settings.showLinks}
-            <Links />
-        {/if}
+    <div class="page-frame">
+        <div
+            class="pages"
+            style:transform={`translateX(-${activePage * 100}%)`}
+        >
+            <section class="page" aria-hidden={activePage !== 0}>
+                <div class="container">
+                    {#if settings.showClock || settings.showStats}
+                        <div class="top">
+                            {#if settings.showClock}
+                                <Clock />
+                            {/if}
+                            {#if settings.showStats}
+                                <Stats
+                                    class={!settings.showClock ? 'expand' : ''}
+                                />
+                            {/if}
+                        </div>
+                    {/if}
+                    {#if settings.showWeather || settings.showTasks}
+                        <div class="widgets">
+                            {#if settings.showWeather}
+                                <Weather
+                                    class={!settings.showTasks ? 'expand' : ''}
+                                />
+                            {/if}
+                            {#if settings.showTasks}
+                                <Tasks />
+                            {/if}
+                        </div>
+                    {/if}
+                    {#if settings.showLinks}
+                        <Links />
+                    {/if}
+                </div>
+            </section>
+
+            <section class="page empty-page" aria-hidden={activePage !== 1}>
+            </section>
+        </div>
     </div>
+
+    {#if pageCount > 1}
+        <div class="page-tabs" aria-label="pages">
+            {#each Array(pageCount) as _, page}
+                <button
+                    class:active={activePage === page}
+                    onclick={() => setActivePage(page)}
+                    aria-label={`show page ${page + 1}`}
+                    aria-current={activePage === page ? 'page' : undefined}
+                ></button>
+            {/each}
+        </div>
+    {/if}
 
     <button
         class="settings-btn"
@@ -184,12 +276,28 @@
 
 <style>
     main {
-        display: flex;
-        flex-direction: column;
+        display: grid;
         min-height: 100vh;
+        place-items: center;
+        padding: 2rem 1rem 4rem;
+        overflow: hidden;
+    }
+    .page-frame {
+        width: 100%;
+        overflow-x: clip;
+        overflow-y: visible;
+    }
+    .pages {
+        display: flex;
+        width: 100%;
+        transition: transform 240ms ease;
+    }
+    .page {
+        width: 100%;
+        min-width: 100%;
+        display: flex;
         justify-content: center;
         align-items: center;
-        padding: 2rem 1rem;
     }
     .container {
         display: flex;
@@ -200,6 +308,31 @@
     .widgets {
         display: flex;
         gap: 1.5rem;
+    }
+    .empty-page {
+        min-height: 1px;
+    }
+    .page-tabs {
+        position: fixed;
+        left: 50%;
+        bottom: 1.5rem;
+        display: flex;
+        gap: 0.75rem;
+        transform: translateX(-50%);
+        z-index: 50;
+    }
+    .page-tabs button {
+        width: 2.75rem;
+        height: 0.25rem;
+        background: var(--bg-3);
+    }
+    .page-tabs button.active {
+        background: var(--txt-3);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pages {
+            transition: none;
+        }
     }
     .settings-btn {
         position: fixed;
